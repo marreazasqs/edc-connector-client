@@ -14,7 +14,7 @@ export type EdcConnectorClientType<T extends Record<string, EdcController>> =
   EdcConnectorClient & T;
 
 export type ContextInput = {
-  token?: string;
+  token?: string | (() => string | undefined | Promise<string | undefined>);
   addresses: Addresses;
   protocolVersion?: string;
 };
@@ -26,11 +26,11 @@ const protocolVersionSymbol = Symbol("[#protocolVersion]");
 
 class Builder<T extends Record<string, EdcController> = {}> {
   #instance = new EdcConnectorClient();
-  [apiTokenSymbol]?: string;
+  [apiTokenSymbol]?: string | (() => string | undefined | Promise<string | undefined>);
   [addressesSymbol]: Addresses = {};
   [protocolVersionSymbol]?: string;
 
-  apiToken(apiToken: string): this {
+  apiToken(apiToken: string | (() => string | undefined | Promise<string | undefined>)): this {
     this[apiTokenSymbol] = apiToken;
     return this;
   }
@@ -138,7 +138,7 @@ export class EdcConnectorClient {
    * @deprecated
    */
   createContext(
-    token: string,
+    token: string | (() => string | undefined | Promise<string | undefined>),
     addresses: Addresses,
     protocolVersion?: string,
   ): EdcConnectorClientContext {

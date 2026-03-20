@@ -1,12 +1,12 @@
 import { Addresses } from "./entities";
 
 export class EdcConnectorClientContext implements Addresses {
-  #apiToken: string | undefined;
+  #apiToken: string | (() => string | undefined | Promise<string | undefined>) | undefined;
   #addresses: Addresses;
   #protocolVersion: string;
 
   constructor(
-    apiToken: string | undefined,
+    apiToken: string | (() => string | undefined | Promise<string | undefined>) | undefined,
     addresses: Addresses,
     protocolVersion = "dataspace-protocol-http:2025-1",
   ) {
@@ -53,7 +53,7 @@ export class EdcConnectorClientContext implements Addresses {
     );
   }
 
-  get apiToken(): string | undefined {
+  get apiToken(): string | (() => string | undefined | Promise<string | undefined>) | undefined {
     return this.#apiToken;
   }
 

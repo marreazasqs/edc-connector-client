@@ -12,6 +12,7 @@
   "typings": "dist/src/index.d.ts",
   "scripts": {
     "transpile": "tsc",
+    "prepare": "npm run transpile",
     "pretest": "node pretest/edc-openapi.js",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest --forceExit"
   },
