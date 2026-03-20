@@ -1,10 +1,13 @@
 import { Addresses } from "./entities";
 
 export class EdcConnectorClientContext implements Addresses {
-  #apiToken: string | undefined;
+  #apiToken: string | (() => string | undefined | Promise<string | undefined>) | undefined;
   #addresses: Addresses;
 
-  constructor(apiToken: string | undefined, addresses: Addresses) {
+  constructor(
+    apiToken: string | (() => string | undefined | Promise<string | undefined>) | undefined,
+    addresses: Addresses,
+  ) {
     this.#apiToken = apiToken;
     this.#addresses = addresses;
   }
@@ -44,7 +47,7 @@ export class EdcConnectorClientContext implements Addresses {
     );
   }
 
-  get apiToken(): string | undefined {
+  get apiToken(): string | (() => string | undefined | Promise<string | undefined>) | undefined {
     return this.#apiToken;
   }
 

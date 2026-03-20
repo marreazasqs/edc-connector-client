@@ -5,7 +5,7 @@ interface InnerRequest {
   method: "DELETE" | "GET" | "POST" | "PUT" | "PATCH";
   query?: Record<string, string>;
   body?: unknown;
-  apiToken?: string;
+  apiToken?: string | (() => string | undefined | Promise<string | undefined>);
   headers?: Record<string, string | undefined>;
 }
 
@@ -52,11 +52,15 @@ export class Inner {
     const url = `${baseUrl}${innerRequest.path}?${searchParams.toString()}`;
 
     const method = innerRequest.method;
+    const token =
+      typeof innerRequest.apiToken === "function"
+        ? await innerRequest.apiToken()
+        : innerRequest.apiToken;
     const request = new Request(url, {
       method,
       headers: {
         ...innerRequest.headers,
-        "X-Api-Key": innerRequest.apiToken ?? "",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: innerRequest.body ? JSON.stringify(innerRequest.body) : undefined,
     });

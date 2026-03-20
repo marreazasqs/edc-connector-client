@@ -20,7 +20,7 @@ const innerSymbol = Symbol("[#innerToken]");
 class Builder<T extends Record<string, EdcController> = {}> {
   #instance = new EdcConnectorClient();
 
-  apiToken(apiToken: string): this {
+  apiToken(apiToken: string | (() => string | undefined | Promise<string | undefined>)): this {
     this.#instance[apiTokenSymbol] = apiToken;
     return this;
   }
@@ -90,7 +90,7 @@ class Builder<T extends Record<string, EdcController> = {}> {
 }
 
 export class EdcConnectorClient {
-  [apiTokenSymbol]: string | undefined;
+  [apiTokenSymbol]: string | (() => string | undefined | Promise<string | undefined>) | undefined;
   [addressesSymbol]: Addresses = {};
   [innerSymbol] = new Inner();
 
@@ -147,7 +147,7 @@ export class EdcConnectorClient {
   }
 
   createContext(
-    token: string,
+    token: string | (() => string | undefined | Promise<string | undefined>),
     addresses: Addresses,
   ): EdcConnectorClientContext {
     return new EdcConnectorClientContext(token, addresses);
